@@ -159,20 +159,20 @@ $('env').onclick = () => {
   }, 1900);
 };
 
-// الصور: image1.jpg , image2.jpg ...
+// الصور: photo1.jpg أو image1.jpg ...
 function find(base){
-  const names = ['jpg','jpeg','png','webp','JPG','JPEG','PNG'].map(x=>base+'.'+x);
+  const names = ['jpg','jpg.jpg','jpg.jpeg','jpeg.jpg','png.jpg','jpeg','png','webp','JPG','JPEG','PNG'].map(x=>base+'.'+x);
   return new Promise(done=>{
     const next = i => { if(i >= names.length) return done(null);
       const im = new Image(); im.onload = ()=>done(names[i]); im.onerror = ()=>next(i+1); im.src = encodeURI(names[i]); };
     next(0);
   });
 }
-const bases = ['image'];
-for(let i=1;i<=MAX_PHOTOS;i++) bases.push('image'+i);
+const bases = ['photo','image'];
+for(let i=1;i<=MAX_PHOTOS;i++) bases.push('photo'+i, 'image'+i);
 Promise.all(bases.map(find)).then(list=>{
   const photos = list.filter(Boolean), stack = $('stack');
-  if(!photos.length){ stack.innerHTML = '<div class="card empty">مكان الصور 📷<br>حط الصور جنب الملف باسم<br><bdi>image1.jpg , image2.jpg</bdi></div>'; return; }
+  if(!photos.length){ stack.innerHTML = '<div class="card empty">مكان الصور 📷 (نسخة 3)<br>حط الصور جنب الملف باسم<br><bdi>photo1.jpg , photo2.jpg</bdi></div>'; return; }
   const cards = photos.map(src=>{
     const c = document.createElement('div'); c.className = 'card';
     c.innerHTML = `<img src="${encodeURI(src)}" alt="ذكرى"><small>إنتي أحلى ذكرى ❤</small>`;
