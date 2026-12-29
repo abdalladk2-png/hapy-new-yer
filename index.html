@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>دفتر حكايتنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14102b;--bg2:#2b1d4a;--gold:#f0c98a;--rose:#e8849b;--paper:#fbf4ea;--ink:#3b2a45}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg) 70%) fixed,var(--bg);color:var(--paper);font-family:Tajawal,sans-serif;text-align:center;overflow-x:hidden}
+[hidden]{display:none!important}
+h1,h2{font-family:'Aref Ruqaa',serif;color:var(--gold);font-weight:700}
+h1{font-size:2.2rem}h2{font-size:1.9rem;margin-bottom:22px}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px 16px}
+section{padding:46px 16px;max-width:460px;margin:auto}
+.fall{position:fixed;top:-30px;pointer-events:none;z-index:9;color:var(--rose);animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+.boxes{display:flex;gap:8px;justify-content:center}
+.box{width:74px;padding:12px 4px;border:1px solid #f0c98a55;border-radius:18px;background:#ffffff0d}
+.box b{display:block;font-size:1.7rem;color:var(--gold)}
+.box span{font-size:.8rem;opacity:.75}
+.heart{font-size:5rem;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.18)}30%{transform:scale(1)}}
+input{width:250px;text-align:center;font-size:1.3rem;letter-spacing:4px;background:#ffffff12;color:var(--paper);border:1px solid var(--gold);border-radius:40px;padding:12px;direction:ltr}
+button,.btn{font-family:Tajawal,sans-serif;font-size:1rem;font-weight:700;background:var(--gold);color:var(--ink);border:0;border-radius:40px;padding:12px 30px;cursor:pointer;text-decoration:none;display:inline-block}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+/* envelope */
+.env{position:relative;width:290px;height:190px;background:#c85f7a;border-radius:14px;cursor:pointer;margin-top:60px}
+.env i{position:absolute;inset:0;border-radius:14px}
+.flap{background:#d9748d;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:.8s;z-index:3}
+.front{background:#e8849b;clip-path:polygon(0 25%,50% 68%,100% 25%,100% 100%,0 100%);z-index:2}
+.note{position:absolute;inset:14px 20px;background:var(--paper);border-radius:8px;transition:.9s .6s;z-index:1}
+.open .flap{transform:rotateX(180deg);z-index:0}.open .note{transform:translateY(-110px)}
+.letter{background:var(--paper);color:var(--ink);border-radius:6px 30px;padding:30px 22px;line-height:2.1;font-size:1.08rem;box-shadow:0 18px 40px #0008;outline:2px dashed var(--rose);outline-offset:-10px}
+.letter h2{color:#a8405c}
+/* photos */
+.stack{position:relative;width:min(290px,80vw);height:390px;margin:auto;touch-action:pan-y;cursor:pointer}
+.card{position:absolute;inset:0;background:var(--paper);padding:10px 10px 44px;border-radius:8px;box-shadow:0 10px 30px #0009;transition:.45s}
+.card img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.card small{position:absolute;bottom:12px;inset-inline:0;color:var(--ink);font-family:'Aref Ruqaa',serif;font-size:1.05rem}
+.empty{color:var(--ink);padding:90px 20px;line-height:2}
+.date{background:var(--paper);color:var(--ink);border-radius:22px 6px;padding:18px;margin-bottom:18px;border-inline-start:6px solid var(--rose);text-align:right;opacity:0;transform:translateY(30px);transition:.7s}
+.date.show{opacity:1;transform:none}
+.date p{font-weight:700;line-height:1.8}.date time{color:#a8405c;direction:ltr;display:inline-block}
+</style>
+</head>
+<body>
+
+<div class="screen" id="wait">
+  <div class="heart">🤍</div>
+  <h1>لسه شوية يا حبيبتي</h1>
+  <p>هديتك هتتفتح ليلة راس السنة الساعة 12 بتوقيت الكويت</p>
+  <div class="boxes" id="countdown"></div>
+</div>
+
+<div class="screen" id="lock" hidden>
+  <div class="heart">🔒</div>
+  <h1>الباسورد تاريخنا</h1>
+  <form id="form"><input id="pass" type="password" inputmode="numeric" maxlength="8" placeholder="••••••••" autocomplete="off"><br><br><button>افتحي</button></form>
+  <p id="err" style="color:var(--rose)"></p>
+</div>
+
+<div class="screen" id="envelope" hidden>
+  <h1>وصلك جواب</h1>
+  <div class="env" id="env"><i class="note"></i><i class="front"></i><i class="flap"></i></div>
+  <p>دوسي على الظرف</p>
+</div>
+
+<main id="main" hidden>
+  <section>
+    <div class="letter">
+      <h2>لأغلى حد عندي</h2>
+      <p>كل سنة وإنتي معايا يا أحلى وأحن حد، ويا رب أشوفك أحسن حد في الدنيا. وصدقيني متوقعتش إن احنا نكمل كل ده، بس إنتي أثبتيلي فعلاً إنك الحد اللي ينفع أكمل معاه بقية عمري.</p>
+      <p>وصدقيني عمري ما فكرت أزعلك مني، بتكون حاجات طبيعية بين أي اتنين بيحبوا بعض. وصح خنقتنا كتير وزعلنا أكتر، فده اللي مطمني إن احنا لسه بنحب بعض، وحبنا بيكتر يوم عن التاني.</p>
+      <p>صدقيني أنا بحبك أوي، وعمري ما فكرت إني أبص لغيرك وإنتي عارفة كده كويس. عايزك تعرفي إن مهما حصل أنا هفضل جنبك وفي ضهرك، وديماً جنبك في أي حاجة. بس إنتي خفي بضان عليا شوية عشان مجيش أعضك من حتة كده 😂</p>
+      <p><b>المهم كل سنة وإنتي معايا يا أغلى ما ليا، وأشوفك مبسوطة على طول يا عيوني إنتي ❤️</b></p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=LqpEYhvzCmM">أما تقراي دوسي هنا 🎶</a>
+    <p style="margin-top:10px;opacity:.8">أنا من غيرك – بهاء سلطان</p>
+  </section>
+
+  <section>
+    <h2>ذكرياتنا سوا</h2>
+    <div class="stack" id="stack"></div>
+    <p id="num" style="margin-top:22px;opacity:.8"></p>
+  </section>
+
+  <section>
+    <h2>بقالنا سوا</h2>
+    <div class="boxes" id="since"></div>
+    <p style="margin-top:16px;line-height:2">من <bdi>31/10/2025</bdi><br>وكل ثانية بتعدي بنبسط أكتر إننا سوا</p>
+  </section>
+
+  <section>
+    <h2>تواريخ مش هننساها</h2>
+    <div class="date"><p>أول مرة أقولك إني بحبك فيها</p><time>30/10/2025</time></div>
+    <div class="date"><p>فاكرة اليوم ده؟ أكيد</p><time>23/1/2026</time></div>
+  </section>
+
+  <section>
+    <h1>كل سنة وإنتي حبيبتي ✨</h1>
+  </section>
+</main>
+
+<script>
+// ====== الإعدادات ======
+const OPEN_AT = new Date('2027-01-01T00:00:00+03:00').getTime(); // 12 بالليل بتوقيت الكويت
+const SINCE   = new Date('2025-10-31T00:00:00+03:00').getTime();
+const TEST_MODE  = false;       // خليها true عشان تجرب قبل الميعاد، ورجعها false
+const MAX_PHOTOS = 40;
+// =======================
+
+const $ = id => document.getElementById(id);
+function boxes(el, ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  el.innerHTML = [[s/86400,'يوم'],[s/3600%24,'ساعة'],[s/60%60,'دقيقة'],[s%60,'ثانية']]
+    .map(([v,l])=>`<div class="box"><b>${Math.floor(v)}</b><span>${l}</span></div>`).join('');
+}
+
+// الوقت من السيرفر عشان تغيير ساعة الموبايل ميفتحهاش
+let offset = 0;
+fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>{
+  const d = Date.parse(r.headers.get('date')); if(d) offset = d - Date.now();
+}).catch(()=>{});
+const now = () => Date.now() + offset;
+
+let opened = false;
+function tick(){
+  if(!opened){
+    const left = OPEN_AT - now();
+    if(TEST_MODE || left <= 0){ opened = true; $('wait').hidden = true; $('lock').hidden = false; }
+    else boxes($('countdown'), left + 999);
+  }
+  boxes($('since'), now() - SINCE);
+}
+tick(); setInterval(tick, 1000);
+
+// الباسورد
+const hash = t => [...t].reduce((h,c)=>Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+const KEY = 3325549239;
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const v = $('pass').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  if(hash(v) === KEY){ $('lock').hidden = true; $('envelope').hidden = false; }
+  else{ $('err').textContent = 'غلط يا قلبي، فكري تاني 🙈'; const f=$('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+};
+
+// الظرف
+$('env').onclick = () => {
+  if($('env').classList.contains('open')) return;
+  $('env').classList.add('open');
+  setTimeout(()=>{
+    $('envelope').hidden = true; $('main').hidden = false; scrollTo(0,0); watch();
+  }, 1900);
+};
+
+// الصور: image1.jpg , image2.jpg ...
+function find(base){
+  const names = ['jpg','jpeg','png','webp','JPG','JPEG','PNG'].map(x=>base+'.'+x);
+  return new Promise(done=>{
+    const next = i => { if(i >= names.length) return done(null);
+      const im = new Image(); im.onload = ()=>done(names[i]); im.onerror = ()=>next(i+1); im.src = encodeURI(names[i]); };
+    next(0);
+  });
+}
+const bases = ['image'];
+for(let i=1;i<=MAX_PHOTOS;i++) bases.push('image'+i);
+Promise.all(bases.map(find)).then(list=>{
+  const photos = list.filter(Boolean), stack = $('stack');
+  if(!photos.length){ stack.innerHTML = '<div class="card empty">مكان الصور 📷<br>حط الصور جنب الملف باسم<br><bdi>image1.jpg , image2.jpg</bdi></div>'; return; }
+  const cards = photos.map(src=>{
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<img src="${encodeURI(src)}" alt="ذكرى"><small>إنتي أحلى ذكرى ❤</small>`;
+    stack.appendChild(c); return c;
+  });
+  let cur = 0, x = null, swiped = false;
+  const draw = () => {
+    const n = cards.length;
+    cards.forEach((c,i)=>{ const d=(i-cur+n)%n;
+      c.style.zIndex = n-d; c.style.opacity = d<3?1:0;
+      c.style.transform = d ? `rotate(${d%2?5:-5}deg) scale(${1-Math.min(d,3)*.03})` : 'none'; });
+    $('num').textContent = `${cur+1} / ${n} — دوسي أو اسحبي`;
+  };
+  const go = s => { cur = (cur+s+cards.length)%cards.length; draw(); };
+  stack.onpointerdown = e => { x = e.clientX; swiped = false; };
+  stack.onpointerup = e => { if(x!==null && Math.abs(e.clientX-x)>40){ swiped = true; go(e.clientX<x?1:-1); } x = null; };
+  stack.onclick = () => { if(!swiped) go(1); };
+  draw();
+});
+
+function watch(){
+  const o = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting && e.target.classList.add('show')));
+  document.querySelectorAll('.date').forEach(d=>o.observe(d));
+}
+
+for(let i=0;i<22;i++){
+  const f = document.createElement('span'); f.className='fall'; f.textContent = i%3 ? '✦' : '♥';
+  f.style.cssText = `left:${Math.random()*100}%;font-size:${8+Math.random()*10}px;opacity:${.25+Math.random()*.5};animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*15}s`;
+  document.body.appendChild(f);
+}
+</script>
+</body>
+</html>
